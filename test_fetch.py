@@ -1,4 +1,4 @@
-from fetch import score_pay, score_clearance
+from fetch import score_pay, score_clearance, score_location
 
 def test_score_pay_high_salary():
     # Arrange: a made-up job paying $130,000 a year
@@ -42,3 +42,26 @@ def test_score_clearance_no_match():# if clearance level !> best_score = 0 && cl
     #Assert: score is 0 and match is None
     assert score == 0
     assert match is None
+
+def test_score_location_austin():
+    #Arrange : if job has austin listed in its locaiton
+    record = {# cities as a list holding one city hence the [], and locations as a single txt value.
+        "cities": ["Austin, Texas"],
+        "location": "Austin, Texas",
+    }
+    # Act: score and match for austin
+    score, match = score_location(record)
+    # Assert score and match. Must match spelling form USAJOBS
+    assert score == 10
+    assert match == "Austin, Texas"
+
+def test_locations_multiple_cities():#test exactly what we name the fucntion
+    record = {#cities as a list holding multiple cities hence the [], and locations as a single txt value "multiple loca".
+        "cities":["Location Negotiable", "New Mexico", "Remote", "Austin, Texas",],# hit different entry points. The more the better
+        "location": "Multiple Locations" # single text value testing exactly as the fucntion is named multiple locations
+    }
+
+    score, match = score_location(record)
+    # Assert is only looking at the fucntion score_location results. Testing score to 8 and match to remote will not work becauase score_location only returns best match and score
+    assert score == 10
+    assert match == "Austin, Texas"
