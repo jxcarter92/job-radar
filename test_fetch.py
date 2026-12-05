@@ -67,13 +67,13 @@ def test_locations_multiple_cities():#test exactly what we name the fucntion
     assert match == "Austin, Texas"
 
 def test_score_keywords_devsecops():
-        #Arrange: test function score_keywords: if job has title: value -> DevSecOps and score = 10
-        record = {"title": "Senior DevSecOps Engineer"}
-        #Act: call it and unpack. Score and match values from function score_keywords()
-        score, match = score_keywords(record)
-        #Assert: check the points and match
-        assert score == 10
-        assert match == "devsecops"
+    #Arrange: test function score_keywords: if job has title: value -> DevSecOps and score = 10
+    record = {"title": "Senior DevSecOps Engineer"}
+    #Act: call it and unpack. Score and match values from function score_keywords()
+    score, match = score_keywords(record)
+    #Assert: check the points and match
+    assert score == 10
+    assert match == "devsecops"
 
 def test_score_keywords_no_match():
     #Arrange: test no keywords/score exist in score_keywords()
