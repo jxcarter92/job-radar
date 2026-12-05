@@ -1,4 +1,4 @@
-from fetch import score_pay, score_clearance, score_location
+from fetch import score_pay, score_clearance, score_location, score_keywords
 
 def test_score_pay_high_salary():
     # Arrange: a made-up job paying $130,000 a year
@@ -65,3 +65,21 @@ def test_locations_multiple_cities():#test exactly what we name the fucntion
     # Assert is only looking at the fucntion score_location results. Testing score to 8 and match to remote will not work becauase score_location only returns best match and score
     assert score == 10
     assert match == "Austin, Texas"
+
+def test_score_keywords_devsecops():
+        #Arrange: test function score_keywords: if job has title: value -> DevSecOps and score = 10
+        record = {"title": "Senior DevSecOps Engineer"}
+        #Act: call it and unpack. Score and match values from function score_keywords()
+        score, match = score_keywords(record)
+        #Assert: check the points and match
+        assert score == 10
+        assert match == "devsecops"
+
+def test_score_keywords_no_match():
+    #Arrange: test no keywords/score exist in score_keywords()
+    record = {"title": "Administrative Assistant"}
+    #Act: call it and unpack. Testing no matching values
+    score, match = score_keywords(record)
+    #Assert: 
+    assert score == 0
+    assert match is None
