@@ -7,7 +7,7 @@ on:
       - fetch.py
       - test_fetch.py
       - requirements.txt
-      - .github/workflows/test.yml
+      - .github/workflows/tests.yml
 
 jobs:
   test:
