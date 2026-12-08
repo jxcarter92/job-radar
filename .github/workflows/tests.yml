@@ -7,6 +7,7 @@ on:
       - fetch.py
       - test_fetch.py
       - requirements.txt
+      - Dockerfile
       - .github/workflows/tests.yml
 
 jobs:
@@ -28,3 +29,14 @@ jobs:
           pip install -r requirements.txt
           pip install pytest
           pytest -v
+
+      - name: Build image
+        run: docker build -t job-radar:${{ github.sha }} .
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: job-radar:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
