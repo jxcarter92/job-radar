@@ -2,6 +2,9 @@ import os
 import requests
 import json
 from dotenv import load_dotenv
+from datetime import date
+
+date.today().isoformat()
 
 load_dotenv()
 
@@ -158,6 +161,16 @@ def score_clearance(record):#same function as other score defs
 
     return best_score, best_match
 
+def save_results(ranked):#save resultst to json file
+    os.makedirs("results", exist_ok=True)# create dir results
+
+    file_name = f"results/usajobs-{date.today().isoformat()}.json"#create the file name. USAJOBS
+
+    with open(file_name, "w", encoding="utf-8") as f: #"Open this file for writing, call it f, and close it automatically when I'm done."
+        json.dump(ranked, f, indent=2)#format for json file to be displayed
+
+    print(f"total jobs saved: {len(ranked)} \nsaved to: {file_name}\n")
+
 def main():
 
     results = []#empty list for variables I want displayed. 
@@ -188,11 +201,14 @@ def main():
         })
 
     ranked = sorted(results, key=lambda job: job["total"], reverse=True)#lambda one time helper like the key=key=lambda job: job["total"]. Small function instead of writine def get_total(job)
+    save_results(ranked[:5])#save ranked jobs to results dir 
     for job in ranked[:5]:#return only 5 of the top jobs
         print("total score for job:",job["total"], " ", job["title"])
         #fstring for print values
         print(f"    keyword: {job['keyword']} ({job['keyword_match'] or 'none'}) | Pay: {job['pay']} (${job['pay_min'] or 'none'} - ${job['pay_max'] or 'none'}) | Location: {job['location']} ({job['location_match'] or 'none'}) | Clearance: {job['clearance']} ({job['clearance_level'] or 'none'})")#Clean print want to display PAY_VARiABLES better and 'or "none for a cleanerway to display empty"'
         print("   ", job["link"])#Display job link
 
+
 if __name__ == "__main__":
     main() 
+    
