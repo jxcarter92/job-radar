@@ -3,3 +3,4 @@
 .git/
 austin*.json
 __pycache__/
+results/
