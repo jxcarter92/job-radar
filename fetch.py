@@ -183,13 +183,16 @@ def main():
             "link": record["link"],
             "clearance": cl_score,
             "clearance_level": cl_level,
+            "pay_max": record["pay_max"],
+            "pay_min": record["pay_min"],
         })
 
     ranked = sorted(results, key=lambda job: job["total"], reverse=True)#lambda one time helper like the key=key=lambda job: job["total"]. Small function instead of writine def get_total(job)
     for job in ranked[:5]:#return only 5 of the top jobs
         print("total score for job:",job["total"], " ", job["title"])
-        print("    pay:", job["pay"], "| location:", job["location"], "(", job["location_match"], ")", "| keyword:", job["keyword"], "(", job["keyword_match"], ")", "| Clearance:",  job["clearance"], "(", job["clearance_level"], ")")#Clean print want to display PAY_VARiABLES better
-        print("   ", job["link"])
+        #fstring for print values
+        print(f"    keyword: {job['keyword']} ({job['keyword_match'] or 'none'}) | Pay: {job['pay']} (${job['pay_min'] or 'none'} - ${job['pay_max'] or 'none'}) | Location: {job['location']} ({job['location_match'] or 'none'}) | Clearance: {job['clearance']} ({job['clearance_level'] or 'none'})")#Clean print want to display PAY_VARiABLES better and 'or "none for a cleanerway to display empty"'
+        print("   ", job["link"])#Display job link
 
 if __name__ == "__main__":
-    main()
+    main() 
