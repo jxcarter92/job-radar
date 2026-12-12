@@ -1,7 +1,7 @@
 name: CI
 
 on:
-  push:
+  push: 
     branches: [main]
     paths:
       - fetch.py
@@ -9,7 +9,15 @@ on:
       - requirements.txt
       - Dockerfile
       - .github/workflows/tests.yml
-
+      
+  pull_request:
+    branches: [main]
+    paths:
+      - fetch.py
+      - test_fetch.py
+      - requirements.txt
+      - Dockerfile
+      - .github/workflows/tests.yml
 jobs:
   test:
     runs-on: ubuntu-latest
