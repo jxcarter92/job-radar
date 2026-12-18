@@ -1,8 +1,10 @@
 import os
 import requests
 import json
+import sqlite3
 from dotenv import load_dotenv
 from datetime import date
+
 
 date.today().isoformat()
 
@@ -182,10 +184,39 @@ def save_results(ranked):#save resultst to json file
 
     print(f"total jobs saved: {len(ranked)} \nsaved to: {file_name}\n")
 
+def init_db():
+    conn = sqlite3.connect("jobs.db")
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS jobs(
+            link TEXT PRIMARY KEY,
+            title TEXT,
+            total INTEGER,
+            pay_min INTEGER,
+            pay_max INTEGER,
+            first_seen TEXT
+        )
+    """)
+    conn.commit()
+    return conn
+
+def save_to_db(conn, jobs):
+    for job in jobs:
+        conn.execute("""
+            INSERT OR IGNORE INTO jobs(
+                link,
+                title,
+                total,
+                pay_min,
+                pay_max,
+                first_seen)
+            VALUES(?,?,?,?,?,?)
+        """, (job["link"], job["title"], job["total"], job["pay_min"], job["pay_max"], date.today().isoformat()))
+    conn.commit()
+
 def main():
 
     results = []#empty list for variables I want displayed. 
-
+    conn = init_db()
     job_list = fetch_jobs()#
 
     for job in job_list:#
@@ -216,6 +247,7 @@ def main():
     ranked = sorted(results, key=lambda job: job["total"], reverse=True)#lambda one time helper like the key=key=lambda job: job["total"]. Small function instead of writine def get_total(job)
     save_results(ranked[:5])#save ranked jobs to results dir 
     austin_jobs = jobs_in_city(jobs=ranked, city="Austin")
+    save_to_db(conn, ranked)
     print("Austin matching jobs", len(austin_jobs), "\n")
     for job in ranked[:5]:#return only 5 of the top jobs
         print("total score for job:",job["total"], " ", job["title"])
@@ -223,8 +255,6 @@ def main():
         print(f"    keyword: {job['keyword']} ({job['keyword_match'] or 'none'}) | Pay: {job['pay']} (${job['pay_min'] or 'none'} - ${job['pay_max'] or 'none'}) | Location: {job['location']} ({job['location_match'] or 'none'}) | Clearance: {job['clearance']} ({job['clearance_level'] or 'none'})")#Clean print want to display PAY_VARiABLES better and 'or "none for a cleanerway to display empty"'
         print("   ", job["link"], "\n")#Display job link
         
-    
 
 if __name__ == "__main__":
     main() 
-    
