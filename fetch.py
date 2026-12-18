@@ -64,6 +64,7 @@ def fetch_jobs():
 
     # 6. Print how many jobs came back
     print("total jobs listed: " , data["SearchResult"]["SearchResultCount"])
+    
 
     return job_list
 
@@ -161,6 +162,16 @@ def score_clearance(record):#same function as other score defs
 
     return best_score, best_match
 
+def jobs_in_city(jobs: list, city: str) -> list:# jobs will store ranked jobs -> city="ANY CITY OF MY CHOOSING"
+    matches = []# empty list to store the city you want. 
+    for job in jobs: #loop through jobs/ranked jobs
+        for location in job["location_name"]:# loop through locations_names -> API key for city names
+            if city in location: 
+                matches.append(job)# Add cities into []
+                break
+    return matches
+
+
 def save_results(ranked):#save resultst to json file
     os.makedirs("results", exist_ok=True)# create dir results
 
@@ -198,16 +209,21 @@ def main():
             "clearance_level": cl_level,
             "pay_max": record["pay_max"],
             "pay_min": record["pay_min"],
+            "location_name": record["cities"],
+            
         })
 
     ranked = sorted(results, key=lambda job: job["total"], reverse=True)#lambda one time helper like the key=key=lambda job: job["total"]. Small function instead of writine def get_total(job)
     save_results(ranked[:5])#save ranked jobs to results dir 
+    austin_jobs = jobs_in_city(jobs=ranked, city="Austin")
+    print("Austin matching jobs", len(austin_jobs), "\n")
     for job in ranked[:5]:#return only 5 of the top jobs
         print("total score for job:",job["total"], " ", job["title"])
         #fstring for print values
         print(f"    keyword: {job['keyword']} ({job['keyword_match'] or 'none'}) | Pay: {job['pay']} (${job['pay_min'] or 'none'} - ${job['pay_max'] or 'none'}) | Location: {job['location']} ({job['location_match'] or 'none'}) | Clearance: {job['clearance']} ({job['clearance_level'] or 'none'})")#Clean print want to display PAY_VARiABLES better and 'or "none for a cleanerway to display empty"'
-        print("   ", job["link"])#Display job link
-
+        print("   ", job["link"], "\n")#Display job link
+        
+    
 
 if __name__ == "__main__":
     main() 
