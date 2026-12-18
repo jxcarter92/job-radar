@@ -4,3 +4,4 @@
 austin*.json
 __pycache__/
 results/
+jobs.db
