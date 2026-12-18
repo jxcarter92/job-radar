@@ -1,4 +1,4 @@
-from fetch import score_pay, score_clearance, score_location, score_keywords
+from fetch import score_pay, score_clearance, score_location, score_keywords, jobs_in_city
 
 def test_score_pay_high_salary():
     # Arrange: a made-up job paying $130,000 a year
@@ -83,3 +83,16 @@ def test_score_keywords_no_match():
     #Assert: 
     assert score == 0
     assert match is None
+
+def test_jobs_in_city():
+    #Arrange
+    jobs = [{"title": "DevSecOps Engineer", "location_name": ["Denver, Colorado", "Austin, Texas"]},#Job A list Autin so it should return and test pass
+    {"title": "Software Developer", "location_name": ["Miami, Florida", "Santa Fe, New Mexico"]}] # doesnt list austin so it should be left out. 
+    #act
+    austin_jobs = jobs_in_city(jobs=jobs, city="Austin, Texas")#jobs=jobs hands your fake job list to the function as its input; city= is the target location. 
+    #Assert
+    assert len(austin_jobs) == 1#len counts how many items are inside of something. 1 because one of the 2 fake jobs lists Austin. 
+    assert austin_jobs[0]["title"] == "DevSecOps Engineer"# first item in index with target title
+    
+
+
