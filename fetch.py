@@ -137,7 +137,7 @@ def score_location(record):
         
     return best_score, best_match#return best score and city 
     
-def score_keywords(record):
+def score_keywords(record):# function to score keywords
     title = record["title"].lower()#convert to lowercase
     best_score = 0
     best_match = None
@@ -149,9 +149,9 @@ def score_keywords(record):
                 
     return best_score, best_match
 
-def score_clearance(record):#same function as other score defs
+def score_clearance(record):#same function as other score defs this scores the clearance level using CLEARANCE_POINTS
     if record["clearance"] is None:#check if None is listed in the SecurityClearance
-            return 3, "not listed"#score and reason why
+            return 3, "not listed"#return no clearance score and reason why
     
     clearance_level = record["clearance"].lower()#if there is a value create a variable
     best_score = 0
@@ -184,8 +184,9 @@ def save_results(ranked):#save resultst to json file
 
     print(f"total jobs saved: {len(ranked)} \nsaved to: {file_name}\n")
 
-def init_db():
-    conn = sqlite3.connect("jobs.db")
+def init_db():#Create the table only the first time. Only creates the columns with what is inside fo execute
+    conn = sqlite3.connect("jobs.db")# opens the database file, and creates it if it doesn't exist.
+    #runs whatever SQL you give it, so what it does depends on the SQL - execute is the messanger
     conn.execute("""
         CREATE TABLE IF NOT EXISTS jobs(
             link TEXT PRIMARY KEY,
@@ -196,10 +197,10 @@ def init_db():
             first_seen TEXT
         )
     """)
-    conn.commit()
+    conn.commit()# make the changes permanent otherwise rows wouldnt be saved
     return conn
 
-def save_to_db(conn, jobs):
+def save_to_db(conn, jobs):# fills in the rows. 
     for job in jobs:
         conn.execute("""
             INSERT OR IGNORE INTO jobs(
@@ -212,6 +213,17 @@ def save_to_db(conn, jobs):
             VALUES(?,?,?,?,?,?)
         """, (job["link"], job["title"], job["total"], job["pay_min"], job["pay_max"], date.today().isoformat()))
     conn.commit()
+
+def new_jobs_today(conn) -> list: # Reads from the db for only the date its run. 
+    today = date.today().isoformat()# only returns rows whos first_seen matches the date of the run. 
+    result = conn.execute("""
+        SELECT title, total, pay_max, link
+        FROM jobs
+        WHERE first_seen = ?
+        ORDER BY total DESC
+        """,(today,))
+    
+    return result.fetchall()
 
 def main():
 
@@ -248,7 +260,14 @@ def main():
     save_results(ranked[:5])#save ranked jobs to results dir 
     austin_jobs = jobs_in_city(jobs=ranked, city="Austin")
     save_to_db(conn, ranked)
-    print("Austin matching jobs", len(austin_jobs), "\n")
+
+    new_jobs = new_jobs_today(conn)
+    print(f"todays new jobs {date.today().isoformat()}:", len(new_jobs))# prints: todays new jobs 2026-12-23: 9
+    for row in new_jobs: #loop through the new jobs
+        print(row[0])# row[] prints the results of the table -> row[0] = title
+        
+
+    print("\nAustin matching jobs", len(austin_jobs), "\n")
     for job in ranked[:5]:#return only 5 of the top jobs
         print("total score for job:",job["total"], " ", job["title"])
         #fstring for print values
