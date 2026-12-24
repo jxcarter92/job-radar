@@ -273,7 +273,6 @@ def main():
         #fstring for print values
         print(f"    keyword: {job['keyword']} ({job['keyword_match'] or 'none'}) | Pay: {job['pay']} (${job['pay_min'] or 'none'} - ${job['pay_max'] or 'none'}) | Location: {job['location']} ({job['location_match'] or 'none'}) | Clearance: {job['clearance']} ({job['clearance_level'] or 'none'})")#Clean print want to display PAY_VARiABLES better and 'or "none for a cleanerway to display empty"'
         print("   ", job["link"], "\n")#Display job link
-        
 
 if __name__ == "__main__":
     main() 
