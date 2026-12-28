@@ -5,10 +5,11 @@ import sqlite3
 from dotenv import load_dotenv
 from datetime import date
 
-
 date.today().isoformat()
 
 load_dotenv()
+
+DATA_DIR = os.environ.get("DATA_DIR", ".")
 
 #dicts to loop through in score_location(record) and score_keywords(record):
 LOCATION_POINTS = {#locations and their scores
@@ -175,9 +176,9 @@ def jobs_in_city(jobs: list, city: str) -> list:# jobs will store ranked jobs ->
 
 
 def save_results(ranked):#save resultst to json file
-    os.makedirs("results", exist_ok=True)# create dir results
+    os.makedirs(f"{DATA_DIR}/results", exist_ok=True)# create dir results
 
-    file_name = f"results/usajobs-{date.today().isoformat()}.json"#create the file name. USAJOBS
+    file_name = f"{DATA_DIR}/results/usajobs-{date.today().isoformat()}.json"#create the file name. USAJOBS
 
     with open(file_name, "w", encoding="utf-8") as f: #"Open this file for writing, call it f, and close it automatically when I'm done."
         json.dump(ranked, f, indent=2)#format for json file to be displayed
@@ -185,7 +186,7 @@ def save_results(ranked):#save resultst to json file
     print(f"total jobs saved: {len(ranked)} \nsaved to: {file_name}\n")
 
 def init_db():#Create the table only the first time. Only creates the columns with what is inside fo execute
-    conn = sqlite3.connect("jobs.db")# opens the database file, and creates it if it doesn't exist.
+    conn = sqlite3.connect(f"{DATA_DIR}/jobs.db")# opens the database file, and creates it if it doesn't exist.
     #runs whatever SQL you give it, so what it does depends on the SQL - execute is the messanger
     conn.execute("""
         CREATE TABLE IF NOT EXISTS jobs(
