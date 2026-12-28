@@ -1,0 +1,33 @@
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: job-radar
+spec:
+  schedule: "0 7 * * *"
+  timeZone: "America/Denver"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: job-radar
+            image: ghcr.io/jxcarter92/job-radar:3fad6f3754622180781982fb565e4fa1e4c50714
+            envFrom:
+            - secretRef:
+                name: job-radar-env
+            env:
+            - name: DATA_DIR
+              value: /data
+            volumeMounts:
+            - name: data
+              mountPath: /data
+          volumes:
+          - name: data
+            persistentVolumeClaim:
+              claimName: job-radar-data
+
+          restartPolicy: OnFailure
