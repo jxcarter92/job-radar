@@ -22,7 +22,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - name: check out code
@@ -63,3 +63,13 @@ jobs:
         run: |
           docker tag job-radar:${{ github.sha }} ghcr.io/jxcarter92/job-radar:${{ github.sha }}
           docker push ghcr.io/jxcarter92/job-radar:${{ github.sha }}
+
+      - name: Commit and push new image tag
+        if: github.event_name == 'push'
+        run: |
+          sed -i "s|ghcr.io/jxcarter92/job-radar:.*|ghcr.io/jxcarter92/job-radar:${{ github.sha }}|" k8s/cronjob.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/cronjob.yaml
+          git commit -m "Deploy ${{ github.sha }}"
+          git push
