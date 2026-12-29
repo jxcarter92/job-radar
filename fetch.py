@@ -218,7 +218,7 @@ def save_to_db(conn, jobs):# fills in the rows.
 def new_jobs_today(conn) -> list: # Reads from the db for only the date its run. 
     today = date.today().isoformat()# only returns rows whos first_seen matches the date of the run. 
     result = conn.execute("""
-        SELECT title, total, pay_max, link
+        SELECT title, total, pay_max, pay_min, link
         FROM jobs
         WHERE first_seen = ?
         ORDER BY total DESC
@@ -265,7 +265,7 @@ def main():
     new_jobs = new_jobs_today(conn)
     print(f"todays new jobs {date.today().isoformat()}:", len(new_jobs))# prints: todays new jobs 2026-12-23: 9
     for row in new_jobs: #loop through the new jobs
-        print(row[0])# row[] prints the results of the table -> row[0] = title
+        print("title:", row[0], "total:", row[1], "pay range:", row[3],"-", row[2], "link:", row[4])# row[] prints the results of the table -> row[0] = title
         
 
     print("\nAustin matching jobs", len(austin_jobs), "\n")
