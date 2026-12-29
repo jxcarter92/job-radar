@@ -18,6 +18,8 @@ spec:
         runAsUser: 999
         runAsGroup: 999
         fsGroup: 999
+        appArmorProfile:
+          type: Unconfined
       containers:
       - name: postgres
         image: postgres:17
