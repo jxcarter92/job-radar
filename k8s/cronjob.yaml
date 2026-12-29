@@ -15,7 +15,7 @@ spec:
         spec:
           containers:
           - name: job-radar
-            image: ghcr.io/jxcarter92/job-radar:f46bbe71eb5ca27647901a666657597bcecc50a8
+            image: ghcr.io/jxcarter92/job-radar:d1af6084c7e23516748caec9e58b6cada02b58e1
             envFrom:
             - secretRef:
                 name: job-radar-env
