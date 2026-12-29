@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: job-radar-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: job-radar-db
+  template:
+    metadata:
+      labels:
+        app: job-radar-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17
+        ports:
+        - containerPort: 5432
+        envFrom:
+        - secretRef:
+            name: job-radar-db
+        volumeMounts: 
+        - name: data 
+          mountPath: /var/lib/postgresql/data
+      volumes:  
+      - name: data
+        persistentVolumeClaim:
+          claimName: job-radar-db-data
